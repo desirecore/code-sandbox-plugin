@@ -34,7 +34,7 @@
 
 `CODE_SANDBOX_MONTY_ARCHIVE` 可以省略，省略时没有 Python。`node scripts/fetch-runtime.mjs` 会下载并校验本平台的归档，然后输出它的路径。插件把归档解到它旁边的 `unpacked/` 目录。
 
-在 DesireCore 里不需要这些设置：宿主按 `runtime.json` 的 `assets` 下载归档，并在每次调用的 `_meta["com.desirecore/workdir"].cwd` 里传入会话的工作目录。
+在 DesireCore 10.0.226 或更新版本里不需要这些设置：宿主按 `runtime.json` 的 `assets` 下载归档，并在每次调用的 `_meta["com.desirecore/workdir"].cwd` 里传入会话的工作目录。
 
 ## 开发
 
@@ -47,3 +47,7 @@ npm run release    # 生成 dist/code-sandbox-<版本>.zip
 ```
 
 没有设置 `CODE_SANDBOX_MONTY_ARCHIVE` 时，Python 的测试会跳过。归档来自 [desirecore/monty-builds](https://github.com/desirecore/monty-builds)。
+
+## 许可
+
+[MIT](LICENSE)。按需下载的 Monty 解释器由 Pydantic 发布，同样采用 MIT 许可。
