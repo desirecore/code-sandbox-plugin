@@ -1,0 +1,37 @@
+{
+  "id": "code-sandbox",
+  "name": "代码沙箱",
+  "productKind": "plugin",
+  "version": "0.1.0",
+  "entrypoints": [],
+  "placementPolicy": {
+    "showInMyApps": false,
+    "allowNavPin": false,
+    "allowAgentBinding": false
+  },
+  "extension": {
+    "apiVersion": "1.0.0",
+    "hosts": [
+      "agent-service"
+    ],
+    "runtime": {
+      "kind": "service",
+      "protocol": "mcp",
+      "descriptorRef": {
+        "path": "runtime.json",
+        "sha256": "fdd0a1d33a4bfea444c88366f3784c240e4350cadcc0a54e9e00cfb88f5e435d"
+      }
+    },
+    "contributes": [
+      {
+        "id": "sandbox",
+        "point": "tools",
+        "contractVersion": 1,
+        "definitionRef": {
+          "path": "tools.json",
+          "sha256": "8c6ff6257d2590a40e21677e6036fdc1e678c4095e16c7f2b7bf87e634639aed"
+        }
+      }
+    ]
+  }
+}

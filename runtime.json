@@ -1,0 +1,53 @@
+{
+  "protocol": "mcp",
+  "serviceRef": "code-sandbox",
+  "tools": [],
+  "launch": {
+    "transport": "stdio",
+    "command": "node",
+    "args": [
+      "src/server.mjs"
+    ]
+  },
+  "assets": [
+    {
+      "id": "monty",
+      "title": "Python 运行环境",
+      "description": "Monty 解释器，用来在沙箱里运行 Python。不下载时仍可使用 Node.js 沙箱。",
+      "version": "1.7.0",
+      "env": "CODE_SANDBOX_MONTY_ARCHIVE",
+      "platforms": {
+        "darwin-arm64": {
+          "url": "https://github.com/desirecore/monty-builds/releases/download/monty-1.7.0-dc1/monty-1.7.0-dc1-darwin-arm64.tar.zst",
+          "downloadBytes": 14520640,
+          "size": 40608256,
+          "sha256": "7b04abc3da98209ca53ed1ce374981bb0fd5c5f265e189718814054aa3e3b222"
+        },
+        "darwin-x64": {
+          "url": "https://github.com/desirecore/monty-builds/releases/download/monty-1.7.0-dc1/monty-1.7.0-dc1-darwin-x64.tar.zst",
+          "downloadBytes": 13640282,
+          "size": 41665024,
+          "sha256": "9ee0e48aab1416d36c3bf3b6f9413e980edee34aae06ca28bcf5ccd2215a6393"
+        },
+        "linux-arm64": {
+          "url": "https://github.com/desirecore/monty-builds/releases/download/monty-1.7.0-dc1/monty-1.7.0-dc1-linux-arm64.tar.zst",
+          "downloadBytes": 15217886,
+          "size": 41147392,
+          "sha256": "bd59fa6b9ba610ddb321e9bd4bd983a9837341cc4319d999787eaac1181c2319"
+        },
+        "linux-x64": {
+          "url": "https://github.com/desirecore/monty-builds/releases/download/monty-1.7.0-dc1/monty-1.7.0-dc1-linux-x64.tar.zst",
+          "downloadBytes": 16034382,
+          "size": 47286784,
+          "sha256": "f128a2ac5c658c93a5b27b2e7bbf46ba0e0d9ffd78d579c5d7ac01cf9be3c1c9"
+        },
+        "win32-x64": {
+          "url": "https://github.com/desirecore/monty-builds/releases/download/monty-1.7.0-dc1/monty-1.7.0-dc1-win32-x64.tar.zst",
+          "downloadBytes": 14304569,
+          "size": 47638528,
+          "sha256": "d96e2f30bc55d1cb125c9867cc4ed2f8011811a8111fb1e7c153612fe42e64b9"
+        }
+      }
+    }
+  ]
+}

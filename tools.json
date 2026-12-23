@@ -1,0 +1,8 @@
+{
+  "point": "tools",
+  "serviceRef": "code-sandbox",
+  "toolNames": [
+    "run_code"
+  ],
+  "workdirContext": "mcp-meta-v1"
+}
