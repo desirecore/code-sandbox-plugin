@@ -2,7 +2,7 @@
   "id": "code-sandbox",
   "name": "代码沙箱",
   "productKind": "plugin",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "entrypoints": [],
   "placementPolicy": {
     "showInMyApps": false,
