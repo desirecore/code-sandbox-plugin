@@ -1,5 +1,5 @@
 /** 沙箱目录：每个沙箱是工作目录下 .desirecore/sandboxes/ 里的一个独立目录，文件保留到下次运行。 */
-import { existsSync, lstatSync, mkdirSync, readdirSync, realpathSync, statSync, writeFileSync } from 'node:fs'
+import { closeSync, constants, lstatSync, mkdirSync, openSync, readdirSync, realpathSync, statSync, writeFileSync } from 'node:fs'
 import { isAbsolute, join, relative, sep } from 'node:path'
 
 const MAX_ENTRIES = 20_000
@@ -9,17 +9,67 @@ const RESERVED = /^(con|prn|aux|nul|com\d|lpt\d)$/
 
 export class SandboxError extends Error {}
 
+/** 不跟随链接；只有真正缺失才允许创建。 */
+function existingEntry(path) {
+  try { return lstatSync(path) } catch (error) {
+    if (error?.code === 'ENOENT') return undefined
+    throw error
+  }
+}
+
+function requireSandboxDirectory(base, path) {
+  const stat = lstatSync(path)
+  if (stat.isSymbolicLink() || !stat.isDirectory()) throw new SandboxError('The sandbox directory goes through a symbolic link or is not a directory.')
+  const actual = realpathSync.native(path)
+  const within = relative(base, actual)
+  if (actual !== path || within === '..' || within.startsWith('..' + sep) || isAbsolute(within)) {
+    throw new SandboxError('The sandbox directory goes through a symbolic link.')
+  }
+}
+
+/** 每次只创建一个已核验父目录下的子目录；EEXIST 时也重新核验。 */
+function ensureSandboxDirectory(base, parent, segment) {
+  requireSandboxDirectory(base, parent)
+  const dir = join(parent, segment)
+  if (!existingEntry(dir)) {
+    requireSandboxDirectory(base, parent)
+    try { mkdirSync(dir) } catch (error) {
+      if (error?.code !== 'EEXIST') throw error
+    }
+  }
+  requireSandboxDirectory(base, dir)
+  return dir
+}
+
+function ensureSandboxIgnore(base, root) {
+  requireSandboxDirectory(base, root)
+  const ignore = join(root, '.gitignore')
+  const check = stat => {
+    if (stat.isSymbolicLink() || !stat.isFile()) throw new SandboxError('The sandbox .gitignore is not a regular file.')
+  }
+  const existing = existingEntry(ignore)
+  if (existing) { check(existing); return }
+  requireSandboxDirectory(base, root)
+  let fd
+  try {
+    fd = openSync(ignore, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | (constants.O_NOFOLLOW ?? 0), 0o666)
+  } catch (error) {
+    if (error?.code !== 'EEXIST') throw error
+    requireSandboxDirectory(base, root)
+    check(lstatSync(ignore))
+    return
+  }
+  try { writeFileSync(fd, '*\n') } finally { closeSync(fd) }
+}
+
 export function openSandbox(workdir, name) {
   if (!/^[a-z0-9][a-z0-9_-]{0,63}$/.test(name) || RESERVED.test(name)) throw new SandboxError('Invalid sandbox name.')
   let base
   try { base = realpathSync.native(workdir) } catch { throw new SandboxError('The working directory does not exist.') }
-  const root = join(base, '.desirecore', 'sandboxes')
-  const dir = join(root, name)
-  mkdirSync(dir, { recursive: true })
-  // 目录链上有符号链接时，实际位置不在工作目录里
-  if (realpathSync.native(dir) !== dir) throw new SandboxError('The sandbox directory goes through a symbolic link.')
-  const ignore = join(root, '.gitignore')
-  if (!existsSync(ignore)) writeFileSync(ignore, '*\n')
+  const desirecore = ensureSandboxDirectory(base, base, '.desirecore')
+  const root = ensureSandboxDirectory(base, desirecore, 'sandboxes')
+  const dir = ensureSandboxDirectory(base, root, name)
+  ensureSandboxIgnore(base, root)
   return dir
 }
 
